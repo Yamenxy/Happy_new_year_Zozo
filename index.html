@@ -20,8 +20,6 @@ body{
 
 button{font-family:inherit;cursor:pointer}
 
-/* COUNTDOWN */
-
 #countdownScreen{
     position:fixed;
     inset:0;
@@ -69,8 +67,6 @@ button{font-family:inherit;cursor:pointer}
 .glow.one{top:-100px;left:-100px}
 .glow.two{bottom:-100px;right:-100px}
 
-/* MAIN */
-
 #mainWebsite{
     display:none;
     background:linear-gradient(#fff0f6,#ffe2ed,#fff7fa);
@@ -96,8 +92,6 @@ button{font-family:inherit;cursor:pointer}
 }
 
 .emoji{font-size:40px;margin-bottom:15px}
-
-/* ENVELOPE */
 
 .envelope-area{margin-top:30px}
 
@@ -148,8 +142,6 @@ button{font-family:inherit;cursor:pointer}
 
 .envelope-label{font-weight:700;color:#a34d79;line-height:1.8}
 
-/* LETTER MODAL */
-
 #letterModal{
     display:none;
     position:fixed;inset:0;
@@ -188,8 +180,6 @@ button{font-family:inherit;cursor:pointer}
     padding:12px 28px;font-weight:bold;
 }
 
-/* QUESTION */
-
 .question-card{
     background:white;padding:40px 20px;
     border-radius:30px;box-shadow:0 10px 35px #ac527d1c;
@@ -202,8 +192,6 @@ button{font-family:inherit;cursor:pointer}
 .no-btn{background:#f7e3ec;color:#a34d79}
 .btn:hover{transform:scale(1.07)}
 #answer{margin-top:20px;font-weight:bold;line-height:1.9;color:#cf598e}
-
-/* MESSAGES */
 
 .message-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
 
@@ -224,8 +212,6 @@ button{font-family:inherit;cursor:pointer}
 
 footer{text-align:center;padding:35px 15px;line-height:2}
 
-/* FLOATING HEARTS */
-
 .heart{
     position:fixed;bottom:-40px;pointer-events:none;
     animation:floatUp 7s linear forwards;z-index:5;
@@ -234,8 +220,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
 @keyframes floatUp{
     to{transform:translateY(-110vh) rotate(360deg);opacity:0}
 }
-
-/* FIREWORKS */
 
 #fireworks{position:fixed;inset:0;z-index:1100;pointer-events:none}
 
@@ -250,7 +234,7 @@ footer{text-align:center;padding:35px 15px;line-height:2}
 
 <body>
 
-<!-- COUNTDOWN SCREEN -->
+<!-- COUNTDOWN -->
 
 <div id="countdownScreen">
     <div class="glow one"></div>
@@ -299,8 +283,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
         <p style="font-size:28px;margin-top:20px">🥂 💕 🎀</p>
     </header>
 
-    <!-- WELCOME -->
-
     <section class="section">
         <h2 class="section-title">My Dear Zozo! 🧸</h2>
 
@@ -326,8 +308,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
         </div>
     </section>
 
-    <!-- ENVELOPE -->
-
     <section class="section">
         <h2 class="section-title">A Letter Just For You 💌</h2>
 
@@ -349,8 +329,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
             </div>
         </div>
     </section>
-
-    <!-- QUESTION -->
 
     <section class="section">
         <div class="question-card">
@@ -374,8 +352,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
         </div>
     </section>
 
-    <!-- CUTE MESSAGES -->
-
     <section class="section">
         <h2 class="section-title">Little Reminders For You 🌸</h2>
 
@@ -394,8 +370,6 @@ footer{text-align:center;padding:35px 15px;line-height:2}
             Your little surprise is waiting here, Zozo... 💕
         </div>
     </section>
-
-    <!-- FINAL MESSAGE -->
 
     <section class="section">
         <h2 class="section-title">One Last Thing... ❤️</h2>
@@ -496,9 +470,9 @@ footer{text-align:center;padding:35px 15px;line-height:2}
    GOOGLE SHEETS TRACKING
 ===================================== */
 
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwHvKs2ikN6VLQCvJeYfIrmRsy7gJ3CC35NEa22o1k11Q1ePwSVNwgOamvd5r566k7/exec";
+const GOOGLE_SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycbzKGVTE3mm_z3mng0wGCnRa07RBcEkOb9NJm6b3yGazNbrKVuyb9eFYEfxR9hn_jrMz/exec";
 
-// Unique session ID
 let sessionId = sessionStorage.getItem("Zozo_session_id");
 
 if (!sessionId) {
@@ -507,18 +481,17 @@ if (!sessionId) {
 }
 
 const sessionStart = Date.now();
+let exitTracked = false;
 
-// Device detection
 function getDevice() {
     const ua = navigator.userAgent;
 
-    if (/tablet|ipad/i.test(ua)) return "Tablet";
+    if (/ipad|tablet/i.test(ua)) return "Tablet";
     if (/mobile|android|iphone/i.test(ua)) return "Mobile";
 
     return "Desktop";
 }
 
-// Browser detection
 function getBrowser() {
     const ua = navigator.userAgent;
 
@@ -530,7 +503,6 @@ function getBrowser() {
     return "Other";
 }
 
-// Send data to Google Sheets
 function trackActivity(eventName, details = "") {
 
     const activity = {
@@ -543,26 +515,56 @@ function trackActivity(eventName, details = "") {
         duration: Math.floor((Date.now() - sessionStart) / 1000)
     };
 
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(activity),
-        keepalive: true
-    }).catch(error => {
+    const payload = JSON.stringify(activity);
+
+    console.log("Tracking activity:", activity);
+
+    try {
+
+        const blob = new Blob(
+            [payload],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        if (navigator.sendBeacon) {
+
+            const sent = navigator.sendBeacon(
+                GOOGLE_SCRIPT_URL,
+                blob
+            );
+
+            if (sent) {
+                console.log("Tracking request queued.");
+                return;
+            }
+        }
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: payload,
+            keepalive: true
+        }).catch(error => {
+            console.error("Tracking error:", error);
+        });
+
+    } catch (error) {
         console.error("Tracking error:", error);
-    });
+    }
 }
 
-// Website visit
-trackActivity("Website Opened", "Visitor opened the website");
+// Website opened
+trackActivity(
+    "Website Opened",
+    "Visitor opened the website"
+);
 
 // Website exit
-let exitTracked = false;
-
 function trackExit() {
+
     if (exitTracked) return;
 
     exitTracked = true;
@@ -588,11 +590,15 @@ const countdownScreen = document.getElementById("countdownScreen");
 const mainWebsite = document.getElementById("mainWebsite");
 
 function revealWebsite() {
+
     if (revealed) return;
 
     revealed = true;
 
-    trackActivity("Surprise Revealed", "Main 2027 website opened");
+    trackActivity(
+        "Surprise Revealed",
+        "Main 2027 website opened"
+    );
 
     countdownScreen.style.display = "none";
     mainWebsite.style.display = "block";
@@ -608,6 +614,7 @@ function updateCountdown() {
     const difference = targetDate.getTime() - Date.now();
 
     if (difference <= 0) {
+
         document.getElementById("days").textContent = "00";
         document.getElementById("hours").textContent = "00";
         document.getElementById("minutes").textContent = "00";
@@ -629,7 +636,7 @@ function updateCountdown() {
 }
 
 updateCountdown();
-setInterval(updateCountdown,1000);
+setInterval(updateCountdown, 1000);
 
 
 /* =====================================
@@ -638,7 +645,7 @@ setInterval(updateCountdown,1000);
 
 const params = new URLSearchParams(window.location.search);
 
-if(params.get("preview") === "1") {
+if (params.get("preview") === "1") {
     revealWebsite();
 }
 
@@ -649,26 +656,33 @@ if(params.get("preview") === "1") {
 
 function openLetter() {
 
-    trackActivity("Letter Opened", "Zozo opened the love letter");
+    trackActivity(
+        "Letter Opened",
+        "Zozo opened the love letter"
+    );
 
     document.getElementById("envelope").classList.add("open");
 
     setTimeout(() => {
         document.getElementById("letterModal").style.display = "flex";
-    },300);
+    }, 300);
 
-    for(let i=0;i<15;i++) createHeart();
+    for (let i = 0; i < 15; i++) createHeart();
 }
 
 function closeLetter() {
 
     document.getElementById("letterModal").style.display = "none";
 
-    trackActivity("Letter Closed", "Zozo closed the letter");
+    trackActivity(
+        "Letter Closed",
+        "Zozo closed the letter"
+    );
 }
 
 function closeLetterOutside(event) {
-    if(event.target.id === "letterModal") {
+
+    if (event.target.id === "letterModal") {
         closeLetter();
     }
 }
@@ -688,7 +702,7 @@ function sayYes() {
         "YES - Zozo wants to stay together in 2027"
     );
 
-    for(let i=0;i<25;i++) createHeart();
+    for (let i = 0; i < 25; i++) createHeart();
 }
 
 function sayNo() {
@@ -713,6 +727,7 @@ function sayNo() {
 ===================================== */
 
 const messages = [
+
     "Zozo, never forget that you are loved more than you can imagine. Even on your worst days, you are still amazing. 💗",
 
     "My secret? Having you as my sister is one of the best things life has ever given me. 🧸",
@@ -724,13 +739,14 @@ const messages = [
     "Your superpower is making the world a little brighter just by being in it. Never lose that sparkle, Zozo! ✨",
 
     "If I could choose my sister all over again, I'd choose YOU every single time. No hesitation. 🥹💌"
+
 ];
 
 function showMessage(index) {
 
     const display = document.getElementById("messageDisplay");
 
-    display.innerHTML = messages[index];
+    display.textContent = messages[index];
 
     trackActivity(
         "Message Opened",
@@ -740,7 +756,7 @@ function showMessage(index) {
     display.animate([
         {opacity:0,transform:"translateY(10px)"},
         {opacity:1,transform:"translateY(0)"}
-    ],{duration:450});
+    ], {duration:450});
 }
 
 
@@ -763,11 +779,12 @@ function createHeart() {
 
     document.body.appendChild(heart);
 
-    setTimeout(()=>heart.remove(),10000);
+    setTimeout(() => heart.remove(), 10000);
 }
 
 function startHearts() {
-    setInterval(createHeart,650);
+
+    setInterval(createHeart, 650);
 }
 
 
@@ -786,69 +803,69 @@ function startFireworks() {
     }
 
     resize();
-    window.addEventListener("resize",resize);
+    window.addEventListener("resize", resize);
 
     let particles = [];
 
-    function explode(x,y) {
+    function explode(x, y) {
 
         const colors = ["#ff69b4","#ffd700","#ffffff","#ff9acb","#c77dff"];
 
-        for(let i=0;i<65;i++) {
+        for (let i = 0; i < 65; i++) {
 
             const angle = Math.random()*Math.PI*2;
             const speed = Math.random()*5+1;
 
             particles.push({
-                x,y,
-                vx:Math.cos(angle)*speed,
-                vy:Math.sin(angle)*speed,
-                life:90,
-                color:colors[Math.floor(Math.random()*colors.length)]
+                x, y,
+                vx: Math.cos(angle)*speed,
+                vy: Math.sin(angle)*speed,
+                life: 90,
+                color: colors[Math.floor(Math.random()*colors.length)]
             });
         }
     }
 
     function animate() {
 
-        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        particles.forEach((p,index)=>{
+        particles.forEach((p, index) => {
 
-            p.x+=p.vx;
-            p.y+=p.vy;
-            p.vy+=0.035;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.035;
             p.life--;
 
-            ctx.globalAlpha=Math.max(0,p.life/90);
-            ctx.fillStyle=p.color;
+            ctx.globalAlpha = Math.max(0, p.life/90);
+            ctx.fillStyle = p.color;
             ctx.beginPath();
-            ctx.arc(p.x,p.y,3,0,Math.PI*2);
+            ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
             ctx.fill();
 
-            if(p.life<=0) particles.splice(index,1);
+            if (p.life <= 0) particles.splice(index, 1);
         });
 
-        ctx.globalAlpha=1;
+        ctx.globalAlpha = 1;
         requestAnimationFrame(animate);
     }
 
     animate();
 
-    let count=0;
+    let count = 0;
 
-    const interval=setInterval(()=>{
+    const interval = setInterval(() => {
 
         explode(
             Math.random()*canvas.width,
-            Math.random()*canvas.height*.65
+            Math.random()*canvas.height*0.65
         );
 
         count++;
 
-        if(count>=15) clearInterval(interval);
+        if (count >= 15) clearInterval(interval);
 
-    },450);
+    }, 450);
 }
 
 </script>
