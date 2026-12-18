@@ -1,0 +1,857 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 With Zozo 🎀</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:'Quicksand',sans-serif;
+    background:#fff0f6;
+    color:#854765;
+    overflow-x:hidden;
+}
+
+button{font-family:inherit;cursor:pointer}
+
+/* COUNTDOWN */
+
+#countdownScreen{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:linear-gradient(135deg,#271130,#743653,#d879a0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:white;
+    padding:20px;
+    overflow:hidden;
+}
+
+.countdown-content{position:relative;z-index:2;max-width:650px;width:100%}
+.pre-title{letter-spacing:4px;font-size:11px;color:#ffdce9;margin-bottom:25px}
+
+.countdown-content h1{
+    font-family:'Dancing Script',cursive;
+    font-size:clamp(48px,10vw,85px);
+    margin-bottom:15px;
+}
+
+.countdown-content p{color:#ffe5f0;line-height:1.8;margin-bottom:30px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+.time-box{
+    background:#ffffff1c;
+    border:1px solid #ffffff55;
+    border-radius:20px;
+    padding:22px 5px;
+    backdrop-filter:blur(10px);
+}
+
+.time-box span{display:block;font-size:clamp(25px,6vw,43px);font-weight:700}
+.time-box small{font-size:10px;letter-spacing:2px}
+.countdown-footer{margin-top:35px;line-height:2;color:#ffe0ed}
+
+.glow{
+    position:absolute;width:300px;height:300px;
+    background:#ff83ba;filter:blur(110px);
+    opacity:.3;border-radius:50%;
+}
+
+.glow.one{top:-100px;left:-100px}
+.glow.two{bottom:-100px;right:-100px}
+
+/* MAIN */
+
+#mainWebsite{
+    display:none;
+    background:linear-gradient(#fff0f6,#ffe2ed,#fff7fa);
+    min-height:100vh;
+    padding-bottom:40px
+}
+
+.hero{
+    text-align:center;padding:80px 20px 60px;
+    background:linear-gradient(135deg,#e99fbd,#b56899);
+    color:white;border-radius:0 0 45px 45px;
+}
+
+.hero h1{font-family:'Dancing Script',cursive;font-size:clamp(55px,11vw,95px);margin:15px 0}
+.hero .year{font-size:55px;letter-spacing:10px;font-weight:700;color:#fff0f6}
+.hero p{line-height:1.9}
+.section{width:90%;max-width:750px;margin:50px auto;text-align:center}
+.section-title{font-family:'Dancing Script',cursive;font-size:42px;color:#a34d79;margin-bottom:20px}
+
+.card{
+    background:white;padding:35px 25px;border-radius:25px;
+    box-shadow:0 10px 35px #ac527d1c;line-height:2;
+}
+
+.emoji{font-size:40px;margin-bottom:15px}
+
+/* ENVELOPE */
+
+.envelope-area{margin-top:30px}
+
+.envelope{
+    position:relative;
+    width:230px;height:150px;
+    margin:25px auto;
+    background:#e99fbd;
+    border-radius:8px;
+    cursor:pointer;
+    box-shadow:0 12px 25px #a34d7930;
+    transition:.3s;
+}
+
+.envelope:hover{transform:translateY(-6px)}
+
+.envelope:before{
+    content:"";
+    position:absolute;
+    top:0;left:0;
+    border-left:115px solid transparent;
+    border-right:115px solid transparent;
+    border-top:90px solid #f4b9ce;
+    transform-origin:top;
+    transition:.7s;
+    z-index:3;
+}
+
+.envelope:after{
+    content:"";
+    position:absolute;bottom:0;left:0;
+    border-left:115px solid #d77b9f;
+    border-right:115px solid #d77b9f;
+    border-top:75px solid transparent;
+    border-bottom:75px solid #d77b9f;
+    border-radius:0 0 8px 8px;
+    z-index:2;
+}
+
+.envelope.open:before{transform:rotateX(180deg);z-index:0}
+
+.heart-seal{
+    position:absolute;z-index:4;
+    left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    font-size:35px;
+}
+
+.envelope-label{font-weight:700;color:#a34d79;line-height:1.8}
+
+/* LETTER MODAL */
+
+#letterModal{
+    display:none;
+    position:fixed;inset:0;
+    z-index:1200;
+    background:#30152edb;
+    padding:20px;
+    align-items:center;
+    justify-content:center;
+    overflow-y:auto;
+}
+
+.letter{
+    background:#fffafc;
+    border:2px dashed #e8a2bd;
+    border-radius:22px;
+    max-width:550px;width:100%;
+    padding:35px 25px;
+    line-height:2;
+    text-align:left;
+    box-shadow:0 15px 50px #0003;
+    animation:letterIn .5s ease;
+}
+
+@keyframes letterIn{
+    from{transform:translateY(40px);opacity:0}
+    to{transform:translateY(0);opacity:1}
+}
+
+.letter h2{font-family:'Dancing Script',cursive;font-size:38px;color:#c15d8c;margin-bottom:15px}
+.signature{font-family:'Dancing Script',cursive;font-size:30px;text-align:right;margin-top:20px;color:#c15d8c}
+
+.close-btn{
+    display:block;margin:25px auto 0;
+    border:none;border-radius:30px;
+    background:#d96e9d;color:white;
+    padding:12px 28px;font-weight:bold;
+}
+
+/* QUESTION */
+
+.question-card{
+    background:white;padding:40px 20px;
+    border-radius:30px;box-shadow:0 10px 35px #ac527d1c;
+}
+
+.question-card h2{font-family:'Dancing Script',cursive;font-size:38px;margin-bottom:15px}
+.question-card p{line-height:1.9;margin-bottom:20px}
+.btn{border:none;padding:13px 25px;border-radius:50px;font-size:15px;font-weight:700;margin:6px;transition:.3s}
+.yes-btn{background:#d96e9d;color:white}
+.no-btn{background:#f7e3ec;color:#a34d79}
+.btn:hover{transform:scale(1.07)}
+#answer{margin-top:20px;font-weight:bold;line-height:1.9;color:#cf598e}
+
+/* MESSAGES */
+
+.message-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}
+
+.message-btn{
+    background:white;color:#a34d79;padding:20px 10px;
+    border:2px solid #f7c4d8;border-radius:18px;
+    font-size:14px;font-weight:700;transition:.3s;
+}
+
+.message-btn:hover{background:#f9c8dc;transform:translateY(-4px)}
+
+#messageDisplay{
+    margin-top:25px;padding:25px;background:white;
+    border-radius:20px;min-height:100px;
+    display:flex;align-items:center;justify-content:center;
+    line-height:1.9;box-shadow:0 5px 20px #ac527d12;
+}
+
+footer{text-align:center;padding:35px 15px;line-height:2}
+
+/* FLOATING HEARTS */
+
+.heart{
+    position:fixed;bottom:-40px;pointer-events:none;
+    animation:floatUp 7s linear forwards;z-index:5;
+}
+
+@keyframes floatUp{
+    to{transform:translateY(-110vh) rotate(360deg);opacity:0}
+}
+
+/* FIREWORKS */
+
+#fireworks{position:fixed;inset:0;z-index:1100;pointer-events:none}
+
+@media(max-width:500px){
+    .timer{gap:6px}
+    .time-box{padding:18px 2px;border-radius:14px}
+    .time-box small{font-size:8px;letter-spacing:1px}
+    .hero{padding-top:65px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- COUNTDOWN SCREEN -->
+
+<div id="countdownScreen">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+
+    <div class="countdown-content">
+        <div class="pre-title">A SPECIAL SURPRISE FOR Zozo 🎀</div>
+
+        <h1>Hey Zozo! 💗</h1>
+
+        <p>
+            Something beautiful is waiting for you...
+            <br>
+            A new year, new memories, and lots of love!
+        </p>
+
+        <div class="timer">
+            <div class="time-box"><span id="days">00</span><small>DAYS</small></div>
+            <div class="time-box"><span id="hours">00</span><small>HOURS</small></div>
+            <div class="time-box"><span id="minutes">00</span><small>MINUTES</small></div>
+            <div class="time-box"><span id="seconds">00</span><small>SECONDS</small></div>
+        </div>
+
+        <div class="countdown-footer">
+            Made with endless love, just for you 🥹
+            <br>
+            Your surprise unlocks on January 1, 2027! ✨
+        </div>
+    </div>
+</div>
+
+<!-- MAIN WEBSITE -->
+
+<div id="mainWebsite">
+
+    <canvas id="fireworks"></canvas>
+
+    <header class="hero">
+        <div>✨ HAPPY NEW YEAR ✨</div>
+        <h1>Happy 2027, Zozo!</h1>
+        <div class="year">2027</div>
+        <p>
+            Another year, another chapter,
+            and another year of having you in my life. 💗
+        </p>
+        <p style="font-size:28px;margin-top:20px">🥂 💕 🎀</p>
+    </header>
+
+    <!-- WELCOME -->
+
+    <section class="section">
+        <h2 class="section-title">My Dear Zozo! 🧸</h2>
+
+        <div class="card">
+            <div class="emoji">💗🌷</div>
+
+            Happy New Year to the sweetest sister ever!
+
+            <br><br>
+
+            I just wanted to start this year by reminding
+            you how special you are to me.
+
+            <br><br>
+
+            I hope 2027 brings you endless happiness,
+            beautiful surprises, success, laughter,
+            and everything your heart wishes for.
+
+            <br><br>
+
+            You deserve the whole world, Zozo! 🥹
+        </div>
+    </section>
+
+    <!-- ENVELOPE -->
+
+    <section class="section">
+        <h2 class="section-title">A Letter Just For You 💌</h2>
+
+        <p>
+            I have something special to tell you...
+            <br>
+            Tap the envelope to open your letter!
+        </p>
+
+        <div class="envelope-area">
+            <div class="envelope" id="envelope" onclick="openLetter()">
+                <div class="heart-seal">💗</div>
+            </div>
+
+            <div class="envelope-label">
+                OPEN WHEN 2027 BEGINS
+                <br>
+                With love, for Zozo 🎀
+            </div>
+        </div>
+    </section>
+
+    <!-- QUESTION -->
+
+    <section class="section">
+        <div class="question-card">
+            <h2>One Little Question... 🥺</h2>
+
+            <p>
+                Zozo, will you stay by my side in 2027 too?
+                <br>
+                I still have so many memories to make with you! 💕
+            </p>
+
+            <button class="btn yes-btn" onclick="sayYes()">
+                YES, FOREVER! 💗
+            </button>
+
+            <button class="btn no-btn" id="noButton" onclick="sayNo()">
+                NO 😈
+            </button>
+
+            <div id="answer"></div>
+        </div>
+    </section>
+
+    <!-- CUTE MESSAGES -->
+
+    <section class="section">
+        <h2 class="section-title">Little Reminders For You 🌸</h2>
+
+        <p>Choose one, Zozo! I have something to tell you 💌</p>
+
+        <div class="message-grid">
+            <button class="message-btn" onclick="showMessage(0)">💗 A Reminder</button>
+            <button class="message-btn" onclick="showMessage(1)">🧸 A Secret</button>
+            <button class="message-btn" onclick="showMessage(2)">🌷 A Wish</button>
+            <button class="message-btn" onclick="showMessage(3)">🥹 A Promise</button>
+            <button class="message-btn" onclick="showMessage(4)">✨ Your Superpower</button>
+            <button class="message-btn" onclick="showMessage(5)">💌 Open This</button>
+        </div>
+
+        <div id="messageDisplay">
+            Your little surprise is waiting here, Zozo... 💕
+        </div>
+    </section>
+
+    <!-- FINAL MESSAGE -->
+
+    <section class="section">
+        <h2 class="section-title">One Last Thing... ❤️</h2>
+
+        <div class="card">
+            <div class="emoji">🥹💕</div>
+
+            Zozo, if there is one thing I want you
+            to remember this year, it's this:
+
+            <br><br>
+
+            No matter how much time passes,
+            no matter how much life changes,
+            and no matter where we end up...
+
+            <br><br>
+
+            You'll always have someone who cares about you,
+            believes in you, and wants to see you happy.
+
+            <br><br>
+
+            I hope we make a million beautiful memories
+            together in 2027.
+
+            <br><br>
+
+            <strong>Love you, Zozo! Forever and always. ❤️</strong>
+        </div>
+    </section>
+
+    <footer>
+        Made with endless love 💗
+        <br>
+        2027 is our next beautiful chapter!
+        <br><br>
+        🎀 Forever your annoying sibling 🎀
+    </footer>
+
+</div>
+
+<!-- LETTER POPUP -->
+
+<div id="letterModal" onclick="closeLetterOutside(event)">
+    <div class="letter">
+
+        <h2>Dear Zozo, ❤️</h2>
+
+        I don't know how to explain how lucky I am
+        to have you in my life.
+
+        <br><br>
+
+        You're not just my sister, you're one of my
+        favorite people, one of my biggest blessings,
+        and someone I always want to see happy.
+
+        <br><br>
+
+        I hope this year is kinder to you.
+        I hope you smile more, worry less,
+        achieve everything you dream of,
+        and never doubt how amazing you are.
+
+        <br><br>
+
+        Even when life gets busy, remember that
+        you'll always have me cheering for you.
+
+        <br><br>
+
+        Thank you for being YOU.
+
+        <br><br>
+
+        Here's to more laughs, more silly moments,
+        more memories, and another year together.
+
+        <br><br>
+
+        <strong>Happy 2027, my Zozo! 🥹💕</strong>
+
+        <div class="signature">
+            Always here for you ❤️
+        </div>
+
+        <button class="close-btn" onclick="closeLetter()">
+            Close with love 💗
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+/* =====================================
+   GOOGLE SHEETS TRACKING
+===================================== */
+
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkN-Td-xH26m_QAlVF3sjwAugmRJ6dtAHNs3pUyupg5eyAWnhaSf0c219nGnWBaerA/exec";
+
+// Unique session ID
+let sessionId = sessionStorage.getItem("Zozo_session_id");
+
+if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem("Zozo_session_id", sessionId);
+}
+
+const sessionStart = Date.now();
+
+// Device detection
+function getDevice() {
+    const ua = navigator.userAgent;
+
+    if (/tablet|ipad/i.test(ua)) return "Tablet";
+    if (/mobile|android|iphone/i.test(ua)) return "Mobile";
+
+    return "Desktop";
+}
+
+// Browser detection
+function getBrowser() {
+    const ua = navigator.userAgent;
+
+    if (ua.includes("Edg/")) return "Edge";
+    if (ua.includes("Firefox/")) return "Firefox";
+    if (ua.includes("Chrome/")) return "Chrome";
+    if (ua.includes("Safari/")) return "Safari";
+
+    return "Other";
+}
+
+// Send data to Google Sheets
+function trackActivity(eventName, details = "") {
+
+    const activity = {
+        sessionId: sessionId,
+        event: eventName,
+        details: details,
+        pageUrl: window.location.href.split("?")[0],
+        device: getDevice(),
+        browser: getBrowser(),
+        duration: Math.floor((Date.now() - sessionStart) / 1000)
+    };
+
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(activity),
+        keepalive: true
+    }).catch(error => {
+        console.error("Tracking error:", error);
+    });
+}
+
+// Website visit
+trackActivity("Website Opened", "Visitor opened the website");
+
+// Website exit
+let exitTracked = false;
+
+function trackExit() {
+    if (exitTracked) return;
+
+    exitTracked = true;
+
+    trackActivity(
+        "Website Left",
+        "Visitor left or closed the page"
+    );
+}
+
+window.addEventListener("pagehide", trackExit);
+
+
+/* =====================================
+   NEW YEAR COUNTDOWN
+===================================== */
+
+const targetDate = new Date("2027-01-01T00:00:00+02:00");
+
+let revealed = false;
+
+const countdownScreen = document.getElementById("countdownScreen");
+const mainWebsite = document.getElementById("mainWebsite");
+
+function revealWebsite() {
+    if (revealed) return;
+
+    revealed = true;
+
+    trackActivity("Surprise Revealed", "Main 2027 website opened");
+
+    countdownScreen.style.display = "none";
+    mainWebsite.style.display = "block";
+
+    window.scrollTo(0, 0);
+
+    startHearts();
+    startFireworks();
+}
+
+function updateCountdown() {
+
+    const difference = targetDate.getTime() - Date.now();
+
+    if (difference <= 0) {
+        document.getElementById("days").textContent = "00";
+        document.getElementById("hours").textContent = "00";
+        document.getElementById("minutes").textContent = "00";
+        document.getElementById("seconds").textContent = "00";
+
+        revealWebsite();
+        return;
+    }
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference / 3600000) % 24);
+    const minutes = Math.floor((difference / 60000) % 60);
+    const seconds = Math.floor((difference / 1000) % 60);
+
+    document.getElementById("days").textContent = String(days).padStart(2,"0");
+    document.getElementById("hours").textContent = String(hours).padStart(2,"0");
+    document.getElementById("minutes").textContent = String(minutes).padStart(2,"0");
+    document.getElementById("seconds").textContent = String(seconds).padStart(2,"0");
+}
+
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+
+/* =====================================
+   PREVIEW MODE
+===================================== */
+
+const params = new URLSearchParams(window.location.search);
+
+if(params.get("preview") === "1") {
+    revealWebsite();
+}
+
+
+/* =====================================
+   ENVELOPE AND LETTER
+===================================== */
+
+function openLetter() {
+
+    trackActivity("Letter Opened", "Zozo opened the love letter");
+
+    document.getElementById("envelope").classList.add("open");
+
+    setTimeout(() => {
+        document.getElementById("letterModal").style.display = "flex";
+    },300);
+
+    for(let i=0;i<15;i++) createHeart();
+}
+
+function closeLetter() {
+
+    document.getElementById("letterModal").style.display = "none";
+
+    trackActivity("Letter Closed", "Zozo closed the letter");
+}
+
+function closeLetterOutside(event) {
+    if(event.target.id === "letterModal") {
+        closeLetter();
+    }
+}
+
+
+/* =====================================
+   QUESTION
+===================================== */
+
+function sayYes() {
+
+    document.getElementById("answer").innerHTML =
+        "YAAAAAY! 🥹💕 I knew it, Zozo! Here's to forever memories together!";
+
+    trackActivity(
+        "Question Answered",
+        "YES - Zozo wants to stay together in 2027"
+    );
+
+    for(let i=0;i<25;i++) createHeart();
+}
+
+function sayNo() {
+
+    document.getElementById("answer").innerHTML =
+        "EXCUSE ME, Zozo?! 😭😂 You don't have that option! You're stuck with me forever! ❤️";
+
+    trackActivity(
+        "Question Answered",
+        "NO - Zozo clicked No"
+    );
+
+    const btn = document.getElementById("noButton");
+
+    btn.style.transform =
+        `translate(${Math.random()*80-40}px,${Math.random()*40-20}px)`;
+}
+
+
+/* =====================================
+   CUTE MESSAGES
+===================================== */
+
+const messages = [
+    "Zozo, never forget that you are loved more than you can imagine. Even on your worst days, you are still amazing. 💗",
+
+    "My secret? Having you as my sister is one of the best things life has ever given me. 🧸",
+
+    "My wish for you in 2027 is that every tear turns into a smile and every dream becomes a beautiful reality. 🌷",
+
+    "I promise to annoy you, support you, laugh with you, and always be there whenever you need me. 😂💕",
+
+    "Your superpower is making the world a little brighter just by being in it. Never lose that sparkle, Zozo! ✨",
+
+    "If I could choose my sister all over again, I'd choose YOU every single time. No hesitation. 🥹💌"
+];
+
+function showMessage(index) {
+
+    const display = document.getElementById("messageDisplay");
+
+    display.innerHTML = messages[index];
+
+    trackActivity(
+        "Message Opened",
+        "Message " + (index + 1) + ": " + messages[index]
+    );
+
+    display.animate([
+        {opacity:0,transform:"translateY(10px)"},
+        {opacity:1,transform:"translateY(0)"}
+    ],{duration:450});
+}
+
+
+/* =====================================
+   FLOATING HEARTS
+===================================== */
+
+function createHeart() {
+
+    const heart = document.createElement("div");
+
+    heart.className = "heart";
+
+    const emojis = ["💗","💕","💖","🌸","✨","💞"];
+
+    heart.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    heart.style.left = Math.random()*100+"vw";
+    heart.style.fontSize = (15+Math.random()*22)+"px";
+    heart.style.animationDuration = (5+Math.random()*5)+"s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),10000);
+}
+
+function startHearts() {
+    setInterval(createHeart,650);
+}
+
+
+/* =====================================
+   FIREWORKS
+===================================== */
+
+function startFireworks() {
+
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    resize();
+    window.addEventListener("resize",resize);
+
+    let particles = [];
+
+    function explode(x,y) {
+
+        const colors = ["#ff69b4","#ffd700","#ffffff","#ff9acb","#c77dff"];
+
+        for(let i=0;i<65;i++) {
+
+            const angle = Math.random()*Math.PI*2;
+            const speed = Math.random()*5+1;
+
+            particles.push({
+                x,y,
+                vx:Math.cos(angle)*speed,
+                vy:Math.sin(angle)*speed,
+                life:90,
+                color:colors[Math.floor(Math.random()*colors.length)]
+            });
+        }
+    }
+
+    function animate() {
+
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        particles.forEach((p,index)=>{
+
+            p.x+=p.vx;
+            p.y+=p.vy;
+            p.vy+=0.035;
+            p.life--;
+
+            ctx.globalAlpha=Math.max(0,p.life/90);
+            ctx.fillStyle=p.color;
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,3,0,Math.PI*2);
+            ctx.fill();
+
+            if(p.life<=0) particles.splice(index,1);
+        });
+
+        ctx.globalAlpha=1;
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    let count=0;
+
+    const interval=setInterval(()=>{
+
+        explode(
+            Math.random()*canvas.width,
+            Math.random()*canvas.height*.65
+        );
+
+        count++;
+
+        if(count>=15) clearInterval(interval);
+
+    },450);
+}
+
+</script>
+
+</body>
+</html>
